@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Credentials Manager</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Database Credentials Manager</h1>
+            <p>Copy credentials for your databases with a single click</p>
+        </header>
+        
+        <div class="controls">
+            <input type="text" id="searchInput" placeholder="Search databases...">
+            <select id="categoryFilter">
+                <option value="all">All Categories</option>
+                <option value="relational_databases">Relational Databases</option>
+                <option value="nosql_databases">NoSQL Databases</option>
+                <option value="in_memory_databases">In-Memory Databases</option>
+                <option value="search_databases">Search Databases</option>
+                <option value="graph_databases">Graph Databases</option>
+                <option value="time_series_databases">Time Series Databases</option>
+            </select>
+            <button id="healthCheckBtn" class="health-check-btn">Check Database Health</button>
+        </div>
+        
+        <div id="healthStatus" class="health-status hidden">
+            <h2>Database Health Status</h2>
+            <div id="healthResults" class="health-results"></div>
+        </div>
+        
+        <div id="databaseList" class="database-list">
+            <!-- Database cards will be populated here by JavaScript -->
+        </div>
+        
+        <div id="connectionInstructions" class="connection-instructions">
+            <h2>How to Connect to Databases</h2>
+            <div class="platform-tabs">
+                <button class="tab-btn active" data-platform="windows">Windows</button>
+                <button class="tab-btn" data-platform="mac">macOS</button>
+                <button class="tab-btn" data-platform="linux">Linux</button>
+            </div>
+            <div class="tab-content">
+                <div id="windows-content" class="platform-content active">
+                    <h3>Windows Connection Instructions</h3>
+                    <p>On Windows, you can connect to databases using various tools:</p>
+                    <ul>
+                        <li><strong>Command Line:</strong> Use Command Prompt or PowerShell</li>
+                        <li><strong>GUI Tools:</strong> Download database-specific tools like MySQL Workbench, pgAdmin, etc.</li>
+                        <li><strong>Docker:</strong> All databases are accessible via Docker containers</li>
+                    </ul>
+                    <p><strong>Example connection commands:</strong></p>
+                    <pre>mysql -h localhost -P 3306 -u app_user -papp_password app_db
+psql -h localhost -p 5432 -U app_user -d app_db</pre>
+                </div>
+                <div id="mac-content" class="platform-content">
+                    <h3>macOS Connection Instructions</h3>
+                    <p>On macOS, you can connect to databases using:</p>
+                    <ul>
+                        <li><strong>Terminal:</strong> Use the built-in Terminal app</li>
+                        <li><strong>Homebrew:</strong> Install client tools with <code>brew install mysql-client postgresql-client</code></li>
+                        <li><strong>GUI Tools:</strong> Download database-specific tools</li>
+                    </ul>
+                    <p><strong>Example connection commands:</strong></p>
+                    <pre>mysql -h localhost -P 3306 -u app_user -papp_password app_db
+psql -h localhost -p 5432 -U app_user -d app_db</pre>
+                </div>
+                <div id="linux-content" class="platform-content">
+                    <h3>Linux Connection Instructions</h3>
+                    <p>On Linux, you can connect to databases using:</p>
+                    <ul>
+                        <li><strong>Terminal:</strong> Use your preferred terminal</li>
+                        <li><strong>Package Manager:</strong> Install client tools with apt, yum, or pacman</li>
+                        <li><strong>GUI Tools:</strong> Install database-specific tools</li>
+                    </ul>
+                    <p><strong>Example connection commands:</strong></p>
+                    <pre>mysql -h localhost -P 3306 -u app_user -papp_password app_db
+psql -h localhost -p 5432 -U app_user -d app_db</pre>
+                </div>
+            </div>
+        </div>
+        
+        <div id="notification" class="notification">
+            Credentials copied to clipboard!
+        </div>
+    </div>
+    
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "database-credentials-manager",
+  "version": "1.0.0",
+  "description": "A web interface for managing database credentials with Docker Compose",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node scripts/test-all-databases.js",
+    "test:docker": "docker exec db_credentials_manager node scripts/test-all-databases.js",
+    "test:shell": "docker exec db_credentials_manager ./scripts/test-all-databases.sh"
+  },
+  "keywords": [
+    "database",
+    "docker",
+    "credentials",
+    "manager"
+  ],
+  "author": "Database Credentials Manager",
+  "license": "MIT",
+  "dependencies": {},
+  "devDependencies": {}
+}

@@ -1,310 +1,5 @@
-// Database configuration data
-const databaseConfig = {
-  "relational_databases": {
-    "mysql": {
-      "image": "mysql:8.0",
-      "container_name": "mysql_db",
-      "environment": {
-        "MYSQL_ROOT_PASSWORD": "rootpassword",
-        "MYSQL_DATABASE": "app_db",
-        "MYSQL_USER": "app_user",
-        "MYSQL_PASSWORD": "app_password"
-      },
-      "ports": ["3306:3306"],
-      "volumes": [
-        "./mysql_data:/var/lib/mysql",
-        "./mysql_init:/docker-entrypoint-initdb.d"
-      ],
-      "command": "--default-authentication-plugin=mysql_native_password",
-      "healthcheck": {
-        "test": "mysqladmin ping -h localhost",
-        "interval": "30s",
-        "timeout": "10s",
-        "retries": 3
-      },
-      "connection_info": {
-        "host": "localhost",
-        "port": "3306",
-        "username": "app_user",
-        "password": "app_password",
-        "database": "app_db",
-        "connection_string": "mysql://app_user:app_password@localhost:3306/app_db"
-      }
-    },
-    "postgresql": {
-      "image": "postgres:15",
-      "container_name": "postgres_db",
-      "environment": {
-        "POSTGRES_DB": "app_db",
-        "POSTGRES_USER": "app_user",
-        "POSTGRES_PASSWORD": "app_password",
-        "PGDATA": "/var/lib/postgresql/data/pgdata"
-      },
-      "ports": ["5432:5432"],
-      "volumes": [
-        "./postgres_data:/var/lib/postgresql/data",
-        "./postgres_init:/docker-entrypoint-initdb.d"
-      ],
-      "healthcheck": {
-        "test": "pg_isready -U app_user -d app_db",
-        "interval": "30s",
-        "timeout": "10s",
-        "retries": 3
-      },
-      "connection_info": {
-        "host": "localhost",
-        "port": "5432",
-        "username": "app_user",
-        "password": "app_password",
-        "database": "app_db",
-        "connection_string": "postgresql://app_user:app_password@localhost:5432/app_db"
-      }
-    },
-    "mariadb": {
-      "image": "mariadb:10.9",
-      "container_name": "mariadb_db",
-      "environment": {
-        "MARIADB_ROOT_PASSWORD": "rootpassword",
-        "MARIADB_DATABASE": "app_db",
-        "MARIADB_USER": "app_user",
-        "MARIADB_PASSWORD": "app_password"
-      },
-      "ports": ["3307:3306"],
-      "volumes": ["./mariadb_data:/var/lib/mysql"],
-      "healthcheck": {
-        "test": "mysqladmin ping -h localhost",
-        "interval": "30s",
-        "timeout": "10s",
-        "retries": 3
-      },
-      "connection_info": {
-        "host": "localhost",
-        "port": "3307",
-        "username": "app_user",
-        "password": "app_password",
-        "database": "app_db",
-        "connection_string": "mysql://app_user:app_password@localhost:3307/app_db"
-      }
-    },
-    "oracle": {
-      "image": "container-registry.oracle.com/database/express:21.3.0-xe",
-      "container_name": "oracle_db",
-      "environment": {
-        "ORACLE_PWD": "OraclePassword123",
-        "ORACLE_CHARACTERSET": "AL32UTF8"
-      },
-      "ports": ["1521:1521", "5500:5500"],
-      "volumes": ["./oracle_data:/opt/oracle/oradata"],
-      "shm_size": "1gb",
-      "connection_info": {
-        "host": "localhost",
-        "port": "1521",
-        "username": "app_user",
-        "password": "app_password",
-        "service": "XE",
-        "connection_string": "oracle://app_user:app_password@localhost:1521/XE"
-      }
-    }
-  },
-  "nosql_databases": {
-    "mongodb": {
-      "image": "mongo:6.0",
-      "container_name": "mongodb",
-      "environment": {
-        "MONGO_INITDB_ROOT_USERNAME": "admin",
-        "MONGO_INITDB_ROOT_PASSWORD": "adminpassword",
-        "MONGO_INITDB_DATABASE": "app_db"
-      },
-      "ports": ["27017:27017"],
-      "volumes": [
-        "./mongodb_data:/data/db",
-        "./mongodb_init:/docker-entrypoint-initdb.d"
-      ],
-      "healthcheck": {
-        "test": "echo 'db.runCommand(\"ping\").ok' | mongosh localhost:27017/test --quiet",
-        "interval": "30s",
-        "timeout": "10s",
-        "retries": 3
-      },
-      "connection_info": {
-        "host": "localhost",
-        "port": "27017",
-        "username": "admin",
-        "password": "adminpassword",
-        "database": "app_db",
-        "connection_string": "mongodb://admin:adminpassword@localhost:27017/app_db"
-      }
-    },
-    "cassandra": {
-      "image": "cassandra:4.0",
-      "container_name": "cassandra_db",
-      "environment": {
-        "CASSANDRA_CLUSTER_NAME": "TestCluster",
-        "CASSANDRA_DC": "datacenter1",
-        "CASSANDRA_RACK": "rack1",
-        "CASSANDRA_ENDPOINT_SNITCH": "GossipingPropertyFileSnitch"
-      },
-      "ports": ["9042:9042"],
-      "volumes": ["./cassandra_data:/var/lib/cassandra"],
-      "healthcheck": {
-        "test": "cqlsh -e 'describe keyspaces'",
-        "interval": "30s",
-        "timeout": "10s",
-        "retries": 5
-      },
-      "connection_info": {
-        "host": "localhost",
-        "port": "9042",
-        "keyspace": "system",
-        "connection_string": "cassandra://localhost:9042"
-      }
-    },
-    "couchdb": {
-      "image": "couchdb:3.3",
-      "container_name": "couchdb",
-      "environment": {
-        "COUCHDB_USER": "admin",
-        "COUCHDB_PASSWORD": "adminpassword"
-      },
-      "ports": ["5984:5984"],
-      "volumes": ["./couchdb_data:/opt/couchdb/data"],
-      "connection_info": {
-        "host": "localhost",
-        "port": "5984",
-        "username": "admin",
-        "password": "adminpassword",
-        "connection_string": "http://admin:adminpassword@localhost:5984"
-      }
-    }
-  },
-  "in_memory_databases": {
-    "redis": {
-      "image": "redis:7.0-alpine",
-      "container_name": "redis_db",
-      "ports": ["6379:6379"],
-      "volumes": ["./redis_data:/data"],
-      "command": "redis-server --appendonly yes --requirepass redispassword",
-      "healthcheck": {
-        "test": "redis-cli -a redispassword ping",
-        "interval": "30s",
-        "timeout": "10s",
-        "retries": 3
-      },
-      "connection_info": {
-        "host": "localhost",
-        "port": "6379",
-        "password": "redispassword",
-        "connection_string": "redis://:redispassword@localhost:6379"
-      }
-    },
-    "memcached": {
-      "image": "memcached:1.6-alpine",
-      "container_name": "memcached_db",
-      "ports": ["11211:11211"],
-      "command": "memcached -m 64",
-      "connection_info": {
-        "host": "localhost",
-        "port": "11211",
-        "connection_string": "memcached://localhost:11211"
-      }
-    }
-  },
-  "search_databases": {
-    "elasticsearch": {
-      "image": "elasticsearch:8.8.0",
-      "container_name": "elasticsearch",
-      "environment": {
-        "discovery.type": "single-node",
-        "ES_JAVA_OPTS": "-Xms1g -Xmx1g",
-        "xpack.security.enabled": "false"
-      },
-      "ports": ["9200:9200", "9300:9300"],
-      "volumes": ["./elasticsearch_data:/usr/share/elasticsearch/data"],
-      "connection_info": {
-        "host": "localhost",
-        "port": "9200",
-        "connection_string": "http://localhost:9200"
-      }
-    },
-    "opensearch": {
-      "image": "opensearchproject/opensearch:2.8.0",
-      "container_name": "opensearch",
-      "environment": {
-        "discovery.type": "single-node",
-        "OPENSEARCH_JAVA_OPTS": "-Xms1g -Xmx1g",
-        "DISABLE_SECURITY_PLUGIN": "true"
-      },
-      "ports": ["9201:9200", "9600:9600"],
-      "volumes": ["./opensearch_data:/usr/share/opensearch/data"],
-      "connection_info": {
-        "host": "localhost",
-        "port": "9201",
-        "connection_string": "http://localhost:9201"
-      }
-    }
-  },
-  "graph_databases": {
-    "neo4j": {
-      "image": "neo4j:5.9",
-      "container_name": "neo4j_db",
-      "environment": {
-        "NEO4J_AUTH": "neo4j/neo4jpassword",
-        "NEO4J_PLUGINS": "[\"apoc\"]"
-      },
-      "ports": ["7474:7474", "7687:7687"],
-      "volumes": [
-        "./neo4j_data:/data",
-        "./neo4j_logs:/logs",
-        "./neo4j_plugins:/plugins"
-      ],
-      "connection_info": {
-        "host": "localhost",
-        "port": "7687",
-        "username": "neo4j",
-        "password": "neo4jpassword",
-        "browser_url": "http://localhost:7474",
-        "connection_string": "bolt://neo4j:neo4jpassword@localhost:7687"
-      }
-    }
-  },
-  "time_series_databases": {
-    "influxdb": {
-      "image": "influxdb:2.7",
-      "container_name": "influxdb",
-      "environment": {
-        "INFLUXDB_DB": "mydb",
-        "INFLUXDB_ADMIN_USER": "admin",
-        "INFLUXDB_ADMIN_PASSWORD": "adminpassword",
-        "INFLUXDB_USER": "user",
-        "INFLUXDB_USER_PASSWORD": "userpassword"
-      },
-      "ports": ["8086:8086"],
-      "volumes": ["./influxdb_data:/var/lib/influxdb2"],
-      "connection_info": {
-        "host": "localhost",
-        "port": "8086",
-        "username": "admin",
-        "password": "adminpassword",
-        "connection_string": "http://admin:adminpassword@localhost:8086"
-      }
-    },
-    "prometheus": {
-      "image": "prom/prometheus:v2.44.0",
-      "container_name": "prometheus",
-      "ports": ["9090:9090"],
-      "volumes": [
-        "./prometheus_config:/etc/prometheus",
-        "./prometheus_data:/prometheus"
-      ],
-      "command": "--config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus",
-      "connection_info": {
-        "host": "localhost",
-        "port": "9090",
-        "connection_string": "http://localhost:9090"
-      }
-    }
-  }
-};
+// Database configuration data - will be loaded from API
+let databaseConfig = {};
 
 // Database icons mapping
 const dbIcons = {
@@ -321,7 +16,23 @@ const dbIcons = {
   'opensearch': '🔎',
   'neo4j': '🔗',
   'influxdb': '📈',
-  'prometheus': '📊'
+  'prometheus': '📊',
+  'pinecone': '🌲',
+  'weaviate': '🧠',
+  'qdrant': '📍',
+  'chromadb': '🌈',
+  'sqlserver': '🪟',
+  'db2': '💼',
+  'dynamodb': '⚡',
+  'cosmosdb': '🌌',
+  'etcd': '🔑',
+  'solr': '🌞',
+  'arangodb': '🕸️',
+  'tigergraph': '🐅',
+  'timescaledb': '⏰',
+  'milvus': '🐄',
+  'cockroachdb': '🪳',
+  'firebase': '🔥'
 };
 
 // Database display names
@@ -339,8 +50,35 @@ const dbNames = {
   'opensearch': 'OpenSearch',
   'neo4j': 'Neo4j',
   'influxdb': 'InfluxDB',
-  'prometheus': 'Prometheus'
+  'prometheus': 'Prometheus',
+  'pinecone': 'Pinecone',
+  'weaviate': 'Weaviate',
+  'qdrant': 'Qdrant',
+  'chromadb': 'ChromaDB',
+  'sqlserver': 'SQL Server',
+  'db2': 'IBM DB2',
+  'dynamodb': 'DynamoDB',
+  'cosmosdb': 'CosmosDB',
+  'etcd': 'etcd',
+  'solr': 'Apache Solr',
+  'arangodb': 'ArangoDB',
+  'tigergraph': 'TigerGraph',
+  'timescaledb': 'TimescaleDB',
+  'milvus': 'Milvus',
+  'cockroachdb': 'CockroachDB',
+  'firebase': 'Firebase'
 };
+
+// Function to load database configurations from API
+async function loadDatabaseConfig() {
+  try {
+    const response = await fetch('/api/databases');
+    databaseConfig = await response.json();
+    renderDatabaseCards();
+  } catch (error) {
+    console.error('Error loading database configurations:', error);
+  }
+}
 
 // Function to copy text to clipboard
 function copyToClipboard(text, button) {
@@ -362,6 +100,64 @@ function copyToClipboard(text, button) {
   }).catch(err => {
     console.error('Failed to copy: ', err);
   });
+}
+
+// Function to copy all credentials for a database
+function copyAllCredentials(dbData, button) {
+  let credentialsText = '';
+  
+  // Add connection string if available
+  if (dbData.connection_info && dbData.connection_info.connection_string) {
+    credentialsText += `Connection String: ${dbData.connection_info.connection_string}\n`;
+  }
+  
+  // Add host and port
+  if (dbData.connection_info) {
+    if (dbData.connection_info.host) {
+      credentialsText += `Host: ${dbData.connection_info.host}\n`;
+    }
+    if (dbData.connection_info.port) {
+      credentialsText += `Port: ${dbData.connection_info.port}\n`;
+    }
+  }
+  
+  // Add username and password if available
+  if (dbData.connection_info) {
+    if (dbData.connection_info.username) {
+      credentialsText += `Username: ${dbData.connection_info.username}\n`;
+    }
+    if (dbData.connection_info.password) {
+      credentialsText += `Password: ${dbData.connection_info.password}\n`;
+    }
+    if (dbData.connection_info.database) {
+      credentialsText += `Database: ${dbData.connection_info.database}\n`;
+    }
+  }
+  
+  // Add environment variables
+  if (dbData.environment) {
+    credentialsText += '\nEnvironment Variables:\n';
+    Object.entries(dbData.environment).forEach(([key, value]) => {
+      credentialsText += `${key}=${value}\n`;
+    });
+  }
+  
+  // Add container name and image
+  if (dbData.container_name) {
+    credentialsText += `\nContainer Name: ${dbData.container_name}\n`;
+  }
+  if (dbData.image) {
+    credentialsText += `Docker Image: ${dbData.image}\n`;
+  }
+  
+  // Copy to clipboard
+  copyToClipboard(credentialsText, button);
+}
+
+// Function to copy environment variables
+function copyEnvVars(envObj, button) {
+  const envVarsString = generateEnvVars(envObj);
+  copyToClipboard(envVarsString, button);
 }
 
 // Function to generate environment variables string
@@ -437,6 +233,14 @@ function createDatabaseCard(dbKey, dbData, category) {
     `;
   }
   
+  // Add CRUD buttons
+  const crudButtons = `
+    <div class="crud-buttons">
+      <button class="edit-btn" onclick="editDatabase('${category}', '${dbKey}')">Edit</button>
+      <button class="delete-btn" onclick="deleteDatabase('${category}', '${dbKey}')">Delete</button>
+    </div>
+  `;
+  
   card.innerHTML = `
     <h3><span class="db-icon">${dbIcon}</span> ${dbName}</h3>
     <div class="database-info">
@@ -464,9 +268,11 @@ function createDatabaseCard(dbKey, dbData, category) {
               </div>
             `).join('')}
           </div>
-          <button class="copy-btn" onclick="copyToClipboard(\`${envVarsString}\`, this)">Copy Env Vars</button>
+          <button class="copy-btn" onclick="copyEnvVars(${JSON.stringify(dbData.environment)}, this)">Copy Env Vars</button>
         </div>
       ` : ''}
+      <button class="copy-btn" onclick="copyAllCredentials(${JSON.stringify(dbData)}, this)">Copy All Credentials</button>
+      ${crudButtons}
     </div>
   `;
   
@@ -585,10 +391,165 @@ function switchPlatform(platform) {
   document.getElementById(`${platform}-content`).classList.add('active');
 }
 
+// Function to show add database form
+function showAddDatabaseForm() {
+  // Create form HTML
+  const formHtml = `
+    <div class="modal" id="addDatabaseModal">
+      <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2>Add New Database</h2>
+        <form id="addDatabaseForm">
+          <div class="form-group">
+            <label for="category">Category:</label>
+            <select id="category" required>
+              <option value="relational_databases">Relational Databases</option>
+              <option value="nosql_databases">NoSQL Databases</option>
+              <option value="in_memory_databases">In-Memory Databases</option>
+              <option value="search_databases">Search Databases</option>
+              <option value="graph_databases">Graph Databases</option>
+              <option value="time_series_databases">Time Series Databases</option>
+              <option value="vector_databases">Vector Databases</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="dbName">Database Name:</label>
+            <input type="text" id="dbName" required>
+          </div>
+          <div class="form-group">
+            <label for="image">Docker Image:</label>
+            <input type="text" id="image" required>
+          </div>
+          <div class="form-group">
+            <label for="containerName">Container Name:</label>
+            <input type="text" id="containerName" required>
+          </div>
+          <div class="form-group">
+            <label for="ports">Ports (comma separated):</label>
+            <input type="text" id="ports" placeholder="3306:3306,33060:33060">
+          </div>
+          <div class="form-group">
+            <label for="host">Host:</label>
+            <input type="text" id="host" value="localhost">
+          </div>
+          <div class="form-group">
+            <label for="port">Port:</label>
+            <input type="text" id="port">
+          </div>
+          <div class="form-group">
+            <label for="username">Username (optional):</label>
+            <input type="text" id="username">
+          </div>
+          <div class="form-group">
+            <label for="password">Password (optional):</label>
+            <input type="password" id="password">
+          </div>
+          <div class="form-group">
+            <label for="database">Database (optional):</label>
+            <input type="text" id="database">
+          </div>
+          <button type="submit">Add Database</button>
+        </form>
+      </div>
+    </div>
+  `;
+  
+  // Add form to body
+  document.body.insertAdjacentHTML('beforeend', formHtml);
+  
+  // Add event listener for form submission
+  document.getElementById('addDatabaseForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    // Get form values
+    const category = document.getElementById('category').value;
+    const dbName = document.getElementById('dbName').value;
+    const image = document.getElementById('image').value;
+    const containerName = document.getElementById('containerName').value;
+    const ports = document.getElementById('ports').value;
+    const host = document.getElementById('host').value;
+    const port = document.getElementById('port').value;
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const database = document.getElementById('database').value;
+    
+    // Create config object
+    const config = {
+      image: image,
+      container_name: containerName,
+      ports: ports ? ports.split(',').map(p => p.trim()) : [],
+      connection_info: {
+        host: host,
+        port: port
+      }
+    };
+    
+    // Add optional fields if provided
+    if (username) config.connection_info.username = username;
+    if (password) config.connection_info.password = password;
+    if (database) config.connection_info.database = database;
+    
+    // Send request to API
+    try {
+      const response = await fetch('/api/databases', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ category, name: dbName, config })
+      });
+      
+      if (response.ok) {
+        closeModal();
+        loadDatabaseConfig(); // Reload the database configurations
+      } else {
+        alert('Error adding database');
+      }
+    } catch (error) {
+      console.error('Error adding database:', error);
+      alert('Error adding database');
+    }
+  });
+}
+
+// Function to edit a database
+async function editDatabase(category, dbName) {
+  // For simplicity, we'll just show an alert for now
+  alert(`Edit functionality for ${dbName} in ${category} would be implemented here`);
+}
+
+// Function to delete a database
+async function deleteDatabase(category, dbName) {
+  if (confirm(`Are you sure you want to delete ${dbName}?`)) {
+    try {
+      const response = await fetch(`/api/databases/${category}/${dbName}`, {
+        method: 'DELETE'
+      });
+      
+      if (response.ok) {
+        loadDatabaseConfig(); // Reload the database configurations
+      } else {
+        alert('Error deleting database');
+      }
+    } catch (error) {
+      console.error('Error deleting database:', error);
+      alert('Error deleting database');
+    }
+  }
+}
+
+// Function to close modal
+function closeModal() {
+  const modal = document.getElementById('addDatabaseModal');
+  if (modal) {
+    modal.remove();
+  }
+}
+
 // Event listeners for search and filter
 document.addEventListener('DOMContentLoaded', () => {
-  // Initial render
-  renderDatabaseCards();
+  // Load database configurations
+  loadDatabaseConfig();
   
   // Search input event listener
   const searchInput = document.getElementById('searchInput');
@@ -619,4 +580,10 @@ document.addEventListener('DOMContentLoaded', () => {
       switchPlatform(platform);
     });
   });
+  
+  // Add database button event listener
+  const addDatabaseBtn = document.getElementById('addDatabaseBtn');
+  if (addDatabaseBtn) {
+    addDatabaseBtn.addEventListener('click', showAddDatabaseForm);
+  }
 });

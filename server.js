@@ -3,7 +3,8 @@ const fs = require('fs');
 const path = require('path');
 const { exec } = require('child_process');
 
-const PORT = 6666;
+const PORT = 6667;
+const DATABASES_FILE = path.join(__dirname, 'data', 'databases.json');
 
 // MIME types for static files
 const MIME_TYPES = {
@@ -22,6 +23,28 @@ const MIME_TYPES = {
   '.eot': 'application/vnd.ms-fontobject',
   '.otf': 'application/font-otf',
   '.wasm': 'application/wasm'
+};
+
+// Function to read database configurations
+const readDatabases = () => {
+  try {
+    const data = fs.readFileSync(DATABASES_FILE, 'utf8');
+    return JSON.parse(data);
+  } catch (error) {
+    console.error('Error reading databases file:', error);
+    return {};
+  }
+};
+
+// Function to write database configurations
+const writeDatabases = (databases) => {
+  try {
+    fs.writeFileSync(DATABASES_FILE, JSON.stringify(databases, null, 2));
+    return true;
+  } catch (error) {
+    console.error('Error writing databases file:', error);
+    return false;
+  }
 };
 
 // Function to serve static files
@@ -164,6 +187,22 @@ const checkDatabaseHealth = (res) => {
     {
       name: 'Prometheus',
       command: 'curl -s http://prometheus:9090/-/healthy 2>&1'
+    },
+    {
+      name: 'Pinecone',
+      command: 'curl -s http://pinecone_db:8080/ 2>&1'
+    },
+    {
+      name: 'Weaviate',
+      command: 'curl -s http://weaviate_db:8080/v1/meta 2>&1'
+    },
+    {
+      name: 'Qdrant',
+      command: 'curl -s http://qdrant_db:6333/ 2>&1'
+    },
+    {
+      name: 'ChromaDB',
+      command: 'curl -s http://chromadb:8000/api/v1/heartbeat 2>&1'
     }
   ];
 
@@ -208,6 +247,120 @@ const server = http.createServer((req, res) => {
     return;
   }
   
+  // Handle get all databases endpoint
+  if (req.url === '/api/databases' && req.method === 'GET') {
+    const databases = readDatabases();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(databases, null, 2));
+    return;
+  }
+  
+  // Handle get specific database endpoint
+  if (req.url.startsWith('/api/databases/') && req.method === 'GET') {
+    const urlParts = req.url.split('/');
+    const category = urlParts[3];
+    const dbName = urlParts[4];
+    
+    const databases = readDatabases();
+    if (databases[category] && databases[category][dbName]) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(databases[category][dbName], null, 2));
+    } else {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Database not found' }));
+    }
+    return;
+  }
+  
+  // Handle create database endpoint
+  if (req.url === '/api/databases' && req.method === 'POST') {
+    let body = '';
+    req.on('data', chunk => {
+      body += chunk.toString();
+    });
+    req.on('end', () => {
+      try {
+        const { category, name, config } = JSON.parse(body);
+        const databases = readDatabases();
+        
+        if (!databases[category]) {
+          databases[category] = {};
+        }
+        
+        databases[category][name] = config;
+        
+        if (writeDatabases(databases)) {
+          res.writeHead(201, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ message: 'Database created successfully' }));
+        } else {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Failed to create database' }));
+        }
+      } catch (error) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Invalid JSON' }));
+      }
+    });
+    return;
+  }
+  
+  // Handle update database endpoint
+  if (req.url.startsWith('/api/databases/') && req.method === 'PUT') {
+    let body = '';
+    req.on('data', chunk => {
+      body += chunk.toString();
+    });
+    req.on('end', () => {
+      try {
+        const { category, name, config } = JSON.parse(body);
+        const databases = readDatabases();
+        
+        if (databases[category] && databases[category][name]) {
+          databases[category][name] = config;
+          
+          if (writeDatabases(databases)) {
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ message: 'Database updated successfully' }));
+          } else {
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Failed to update database' }));
+          }
+        } else {
+          res.writeHead(404, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: 'Database not found' }));
+        }
+      } catch (error) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Invalid JSON' }));
+      }
+    });
+    return;
+  }
+  
+  // Handle delete database endpoint
+  if (req.url.startsWith('/api/databases/') && req.method === 'DELETE') {
+    const urlParts = req.url.split('/');
+    const category = urlParts[3];
+    const dbName = urlParts[4];
+    
+    const databases = readDatabases();
+    if (databases[category] && databases[category][dbName]) {
+      delete databases[category][dbName];
+      
+      if (writeDatabases(databases)) {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ message: 'Database deleted successfully' }));
+      } else {
+        res.writeHead(500, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: 'Failed to delete database' }));
+      }
+    } else {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Database not found' }));
+    }
+    return;
+  }
+  
   // Serve the static file
   serveStaticFile(res, req.url);
 });
@@ -218,6 +371,12 @@ server.listen(PORT, () => {
   console.log(`For Docker deployment, the app will be accessible at http://localhost:8080`);
   console.log(`Database connectivity test endpoint: http://localhost:${PORT}/test-databases`);
   console.log(`Database health check endpoint: http://localhost:${PORT}/health-check`);
+  console.log(`Database CRUD API endpoints:`);
+  console.log(`  GET /api/databases - Get all databases`);
+  console.log(`  GET /api/databases/:category/:name - Get specific database`);
+  console.log(`  POST /api/databases - Create database`);
+  console.log(`  PUT /api/databases/:category/:name - Update database`);
+  console.log(`  DELETE /api/databases/:category/:name - Delete database`);
   console.log(`Press Ctrl+C to stop the server`);
 });
 
